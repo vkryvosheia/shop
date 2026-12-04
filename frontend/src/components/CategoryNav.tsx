@@ -3,7 +3,7 @@ import { NavLink } from 'react-router'
 import { getCategories, type Category } from '../api/categories'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `block whitespace-nowrap border-b-[3px] py-3 text-small font-semibold no-underline transition-colors focus-visible:outline-offset-[-3px] ${
+  `block whitespace-nowrap border-b-3 py-3 text-small font-semibold no-underline transition-colors focus-visible:-outline-offset-3 ${
     isActive
       ? 'border-primary text-primary'
       : 'border-transparent text-ink hover:text-primary'

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CategoryNav } from './CategoryNav'
@@ -13,22 +13,22 @@ const mockedGetCategories = vi.mocked(categoriesApi.getCategories)
 const sampleCategories: categoriesApi.Category[] = [
   {
     id: 1,
-    name: 'Кераміка',
-    slug: 'keramika',
+    name: 'Ceramics',
+    slug: 'ceramics',
     image_url: null,
     product_count: 12,
   },
   {
     id: 2,
-    name: 'Текстиль',
-    slug: 'tekstyl',
+    name: 'Textiles',
+    slug: 'textiles',
     image_url: null,
     product_count: 8,
   },
   {
     id: 3,
-    name: 'Свічки',
-    slug: 'svichky',
+    name: 'Candles',
+    slug: 'candles',
     image_url: null,
     product_count: 5,
   },
@@ -55,9 +55,9 @@ describe('CategoryNav Component', () => {
       const links = screen.getAllByRole('link')
       expect(links.map((link) => link.textContent)).toEqual([
         'All products',
-        'Кераміка',
-        'Текстиль',
-        'Свічки',
+        'Ceramics',
+        'Textiles',
+        'Candles',
       ])
     })
 
@@ -65,17 +65,17 @@ describe('CategoryNav Component', () => {
       'href',
       '/products',
     )
-    expect(screen.getByRole('link', { name: 'Кераміка' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ceramics' })).toHaveAttribute(
       'href',
-      '/categories/keramika',
+      '/categories/ceramics',
     )
-    expect(screen.getByRole('link', { name: 'Текстиль' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Textiles' })).toHaveAttribute(
       'href',
-      '/categories/tekstyl',
+      '/categories/textiles',
     )
-    expect(screen.getByRole('link', { name: 'Свічки' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Candles' })).toHaveAttribute(
       'href',
-      '/categories/svichky',
+      '/categories/candles',
     )
   })
 
@@ -83,19 +83,19 @@ describe('CategoryNav Component', () => {
     mockedGetCategories.mockResolvedValue(sampleCategories)
 
     render(
-      <MemoryRouter initialEntries={['/categories/keramika']}>
+      <MemoryRouter initialEntries={['/categories/ceramics']}>
         <CategoryNav />
       </MemoryRouter>,
     )
 
-    const activeLink = await screen.findByRole('link', { name: 'Кераміка' })
+    const activeLink = await screen.findByRole('link', { name: 'Ceramics' })
     expect(activeLink).toHaveAttribute('aria-current', 'page')
     expect(activeLink).toHaveClass('text-primary', 'border-primary')
 
     const allProductsLink = screen.getByRole('link', { name: 'All products' })
     expect(allProductsLink).not.toHaveAttribute('aria-current')
 
-    const otherLink = screen.getByRole('link', { name: 'Текстиль' })
+    const otherLink = screen.getByRole('link', { name: 'Textiles' })
     expect(otherLink).not.toHaveAttribute('aria-current')
   })
 
@@ -108,7 +108,7 @@ describe('CategoryNav Component', () => {
       </MemoryRouter>,
     )
 
-    await screen.findByRole('link', { name: 'Кераміка' })
+    await screen.findByRole('link', { name: 'Ceramics' })
 
     const allProductsLink = screen.getByRole('link', { name: 'All products' })
     expect(allProductsLink).toHaveAttribute('aria-current', 'page')
@@ -116,22 +116,29 @@ describe('CategoryNav Component', () => {
   })
 
   it('shows only "All products" and no error message when the API request fails', async () => {
-    mockedGetCategories.mockRejectedValue(new Error('Network error'))
+    let rejectRequest!: (reason?: unknown) => void
+    mockedGetCategories.mockReturnValue(
+      new Promise((_, reject) => {
+        rejectRequest = reject
+      }),
+    )
 
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={['/']}>
         <CategoryNav />
       </MemoryRouter>,
     )
 
-    await waitFor(() => {
-      expect(mockedGetCategories).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      rejectRequest(new Error('Network error'))
+      await new Promise((resolve) => setTimeout(resolve, 0))
     })
 
     const links = screen.getAllByRole('link')
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveTextContent('All products')
     expect(links[0]).toHaveAttribute('href', '/products')
+    expect(container).toHaveTextContent(/^All products$/)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
