@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { HomeBanner } from '../components/HomeBanner'
+import { CategoryGrid } from '../components/CategoryGrid'
 
 export function HomePage() {
   useEffect(() => {
@@ -6,10 +8,9 @@ export function HomePage() {
   }, [])
 
   return (
-    <div>
-      <h1 className="text-3xl font-extrabold tracking-tight text-ink">
-        Store Catalog
-      </h1>
+    <div className="space-y-12">
+      <HomeBanner />
+      <CategoryGrid />
     </div>
   )
 }

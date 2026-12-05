@@ -26,7 +26,10 @@ describe('Routing and 404 Tests', () => {
     render(<RouterProvider router={router} />)
 
     expect(
-      screen.getByRole('heading', { name: /Store Catalog/i }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Handmade things for a warm home/i,
+      }),
     ).toBeInTheDocument()
 
     const logoLink = screen.getByRole('link', { name: /^Shop$/i })
