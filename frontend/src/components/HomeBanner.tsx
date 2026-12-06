@@ -1,5 +1,6 @@
 import { ButtonLink } from './ButtonLink'
 import { buttonBaseStyles, buttonVariantStyles } from './buttonStyles'
+import { ImagePlaceholderIcon } from './ImagePlaceholderIcon'
 
 export function HomeBanner() {
   return (
@@ -35,18 +36,7 @@ export function HomeBanner() {
       </div>
 
       <div className="flex min-h-48 flex-col items-center justify-center gap-2 bg-primary-tint p-8 text-primary md:min-h-full">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          className="h-8 w-8"
-        >
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <circle cx="9" cy="10" r="1.5" />
-          <path d="M21 16l-5-5-4 4-2-2-7 7" />
-        </svg>
+        <ImagePlaceholderIcon className="h-8 w-8" />
         <span className="text-small font-semibold">Banner photo</span>
       </div>
     </section>

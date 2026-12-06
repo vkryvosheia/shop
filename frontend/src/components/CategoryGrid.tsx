@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getCategories, type Category } from '../api/categories'
+import { Alert } from './Alert'
+import { ImagePlaceholderIcon } from './ImagePlaceholderIcon'
 
 function formatProductCount(count: number): string {
   return count === 1 ? '1 product' : `${count} products`
@@ -37,39 +39,16 @@ export function CategoryGrid() {
       </h2>
 
       {hasError ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-control bg-danger-tint px-4 py-3 text-small text-danger"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            className="h-5 w-5 shrink-0"
-          >
-            <circle cx="10" cy="10" r="8" />
-            <path d="M10 6v5" strokeLinecap="round" />
-            <circle
-              cx="10"
-              cy="14"
-              r="0.75"
-              fill="currentColor"
-              stroke="none"
-            />
-          </svg>
-          <span>
-            Couldn&apos;t load categories. Check your connection and try again.
-          </span>
-        </div>
+        <Alert variant="danger">
+          Couldn&apos;t load categories. Check your connection and try again.
+        </Alert>
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {categories.map((category) => (
             <li key={category.id}>
               <Link
                 to={`/categories/${category.slug}`}
-                className="group block overflow-hidden rounded-card border border-border bg-surface no-underline transition-colors hover:border-primary"
+                className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface no-underline transition-colors hover:border-primary"
               >
                 <div className="flex aspect-4/3 items-center justify-center overflow-hidden bg-skeleton text-muted">
                   {category.image_url ? (
@@ -79,24 +58,13 @@ export function CategoryGrid() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      className="h-6 w-6"
-                    >
-                      <rect x="3" y="4" width="18" height="16" rx="2" />
-                      <circle cx="9" cy="10" r="1.5" />
-                      <path d="M21 16l-5-5-4 4-2-2-7 7" />
-                    </svg>
+                    <ImagePlaceholderIcon />
                   )}
                 </div>
 
                 <div className="flex items-center justify-between gap-2 p-4">
                   <div className="min-w-0">
-                    <span className="block truncate text-body font-bold text-ink group-hover:text-primary">
+                    <span className="block text-h3 text-ink group-hover:text-primary">
                       {category.name}
                     </span>
                     <span className="block text-small text-muted">

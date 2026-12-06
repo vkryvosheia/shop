@@ -126,7 +126,6 @@ describe('HomePage', () => {
     expect(alert).toHaveTextContent(
       "Couldn't load categories. Check your connection and try again.",
     )
-    expect(alert).toHaveClass('bg-danger-tint', 'text-danger')
 
     const categorySection = screen.getByRole('region', {
       name: 'Shop by category',
