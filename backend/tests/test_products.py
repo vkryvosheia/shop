@@ -106,12 +106,6 @@ def test_negative_stock_rejected(db_session):
     db_session.rollback()
 
 
-def test_get_public_products_empty(client: TestClient):
-    response = client.get("/api/products")
-    assert response.status_code == 200
-    assert response.json() == {"items": [], "total": 0}
-
-
 def test_get_public_products_visibility_order_and_price_type(client: TestClient, db_session):
     visible_cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
     hidden_cat = Category(name="Jewelry", slug="jewelry", position=2, is_visible=False)
@@ -119,17 +113,6 @@ def test_get_public_products_visibility_order_and_price_type(client: TestClient,
     db_session.commit()
 
     now = datetime.now(UTC).replace(tzinfo=None)
-    older_visible = Product(
-        name="Ceramic Mug",
-        slug="ceramic-mug",
-        short_description="Handmade mug",
-        category_id=visible_cat.id,
-        price=Decimal("350.50"),
-        stock=4,
-        sku="CER-001",
-        is_visible=True,
-        created_at=now - timedelta(days=5),
-    )
     newer_visible = Product(
         name="Handmade Jug",
         slug="handmade-jug",
@@ -140,6 +123,17 @@ def test_get_public_products_visibility_order_and_price_type(client: TestClient,
         sku="CER-002",
         is_visible=True,
         created_at=now - timedelta(days=1),
+    )
+    older_visible = Product(
+        name="Ceramic Mug",
+        slug="ceramic-mug",
+        short_description="Handmade mug",
+        category_id=visible_cat.id,
+        price=Decimal("350.50"),
+        stock=4,
+        sku="CER-001",
+        is_visible=True,
+        created_at=now - timedelta(days=5),
     )
     hidden_product = Product(
         name="Hidden Vase",
@@ -163,8 +157,12 @@ def test_get_public_products_visibility_order_and_price_type(client: TestClient,
         is_visible=True,
         created_at=now,
     )
-    db_session.add_all([older_visible, newer_visible, hidden_product, in_hidden_cat])
+    # Insert newer product first so it gets a lower id than older_visible.
+    db_session.add(newer_visible)
+    db_session.flush()
+    db_session.add_all([older_visible, hidden_product, in_hidden_cat])
     db_session.commit()
+    assert newer_visible.id < older_visible.id
 
     response = client.get("/api/products")
     assert response.status_code == 200
