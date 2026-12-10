@@ -106,6 +106,12 @@ def test_negative_stock_rejected(db_session):
     db_session.rollback()
 
 
+def test_get_public_products_empty(client: TestClient):
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "total": 0}
+
+
 def test_get_public_products_visibility_order_and_price_type(client: TestClient, db_session):
     visible_cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
     hidden_cat = Category(name="Jewelry", slug="jewelry", position=2, is_visible=False)
@@ -113,6 +119,17 @@ def test_get_public_products_visibility_order_and_price_type(client: TestClient,
     db_session.commit()
 
     now = datetime.now(UTC).replace(tzinfo=None)
+    middle_visible = Product(
+        name="Ceramic Bowl",
+        slug="ceramic-bowl",
+        short_description="Soup bowl",
+        category_id=visible_cat.id,
+        price=Decimal("420.00"),
+        stock=6,
+        sku="CER-000",
+        is_visible=True,
+        created_at=now - timedelta(days=3),
+    )
     newer_visible = Product(
         name="Handmade Jug",
         slug="handmade-jug",
@@ -157,19 +174,26 @@ def test_get_public_products_visibility_order_and_price_type(client: TestClient,
         is_visible=True,
         created_at=now,
     )
-    # Insert newer product first so it gets a lower id than older_visible.
+    # Insert middle (-3d), newest (-1d), oldest (-5d) so neither insertion/id order nor
+    # reverse id order matches created_at DESC.
+    db_session.add(middle_visible)
+    db_session.flush()
     db_session.add(newer_visible)
     db_session.flush()
     db_session.add_all([older_visible, hidden_product, in_hidden_cat])
     db_session.commit()
-    assert newer_visible.id < older_visible.id
+    assert middle_visible.id < newer_visible.id < older_visible.id
 
     response = client.get("/api/products")
     assert response.status_code == 200
     data = response.json()
 
-    assert data["total"] == 2
-    assert [item["slug"] for item in data["items"]] == ["handmade-jug", "ceramic-mug"]
+    assert data["total"] == 3
+    assert [item["slug"] for item in data["items"]] == [
+        "handmade-jug",
+        "ceramic-bowl",
+        "ceramic-mug",
+    ]
 
     first = data["items"][0]
     assert first == {
@@ -187,8 +211,8 @@ def test_get_public_products_visibility_order_and_price_type(client: TestClient,
         },
     }
     assert isinstance(first["price"], float)
-    assert isinstance(data["items"][1]["price"], float)
-    assert data["items"][1]["price"] == 350.5
+    assert isinstance(data["items"][2]["price"], float)
+    assert data["items"][2]["price"] == 350.5
 
 
 def test_get_public_products_category_filter_and_404(client: TestClient, db_session):
