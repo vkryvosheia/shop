@@ -1,10 +1,13 @@
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.models.category import Category
 from app.models.product import Product
+from app.models.product_photo import ProductPhoto
 
 
 def test_create_product_and_price_decimal(db_session):
@@ -101,3 +104,263 @@ def test_negative_stock_rejected(db_session):
     with pytest.raises((IntegrityError, OperationalError), match="stock_non_negative"):
         db_session.commit()
     db_session.rollback()
+
+
+def test_get_public_products_empty(client: TestClient):
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "total": 0}
+
+
+def test_get_public_products_visibility_order_and_price_type(client: TestClient, db_session):
+    visible_cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    hidden_cat = Category(name="Jewelry", slug="jewelry", position=2, is_visible=False)
+    db_session.add_all([visible_cat, hidden_cat])
+    db_session.commit()
+
+    now = datetime.now(UTC).replace(tzinfo=None)
+    middle_visible = Product(
+        name="Ceramic Bowl",
+        slug="ceramic-bowl",
+        short_description="Soup bowl",
+        category_id=visible_cat.id,
+        price=Decimal("420.00"),
+        stock=6,
+        sku="CER-000",
+        is_visible=True,
+        created_at=now - timedelta(days=3),
+    )
+    newer_visible = Product(
+        name="Handmade Jug",
+        slug="handmade-jug",
+        short_description="Clay jug",
+        category_id=visible_cat.id,
+        price=Decimal("780.00"),
+        stock=3,
+        sku="CER-002",
+        is_visible=True,
+        created_at=now - timedelta(days=1),
+    )
+    older_visible = Product(
+        name="Ceramic Mug",
+        slug="ceramic-mug",
+        short_description="Handmade mug",
+        category_id=visible_cat.id,
+        price=Decimal("350.50"),
+        stock=4,
+        sku="CER-001",
+        is_visible=True,
+        created_at=now - timedelta(days=5),
+    )
+    hidden_product = Product(
+        name="Hidden Vase",
+        slug="hidden-vase",
+        short_description="Not public",
+        category_id=visible_cat.id,
+        price=Decimal("900.00"),
+        stock=2,
+        sku="CER-003",
+        is_visible=False,
+        created_at=now,
+    )
+    in_hidden_cat = Product(
+        name="Silver Ring",
+        slug="silver-ring",
+        short_description="In hidden category",
+        category_id=hidden_cat.id,
+        price=Decimal("1200.00"),
+        stock=1,
+        sku="JWL-001",
+        is_visible=True,
+        created_at=now,
+    )
+    # Insert middle (-3d), newest (-1d), oldest (-5d) so neither insertion/id order nor
+    # reverse id order matches created_at DESC.
+    db_session.add(middle_visible)
+    db_session.flush()
+    db_session.add(newer_visible)
+    db_session.flush()
+    db_session.add_all([older_visible, hidden_product, in_hidden_cat])
+    db_session.commit()
+    assert middle_visible.id < newer_visible.id < older_visible.id
+
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["total"] == 3
+    assert [item["slug"] for item in data["items"]] == [
+        "handmade-jug",
+        "ceramic-bowl",
+        "ceramic-mug",
+    ]
+
+    first = data["items"][0]
+    assert first == {
+        "id": newer_visible.id,
+        "name": "Handmade Jug",
+        "slug": "handmade-jug",
+        "price": 780.0,
+        "stock": 3,
+        "is_new": True,
+        "main_photo_url": None,
+        "category": {
+            "id": visible_cat.id,
+            "name": "Ceramics",
+            "slug": "ceramics",
+        },
+    }
+    assert isinstance(first["price"], float)
+    assert isinstance(data["items"][2]["price"], float)
+    assert data["items"][2]["price"] == 350.5
+
+
+def test_get_public_products_category_filter_and_404(client: TestClient, db_session):
+    ceramics = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    textiles = Category(name="Textiles", slug="textiles", position=2, is_visible=True)
+    candles = Category(name="Candles", slug="candles", position=3, is_visible=True)
+    jewelry = Category(name="Jewelry", slug="jewelry", position=4, is_visible=False)
+    db_session.add_all([ceramics, textiles, candles, jewelry])
+    db_session.commit()
+
+    db_session.add_all(
+        [
+            Product(
+                name="Clay Jug",
+                slug="clay-jug",
+                short_description="Jug",
+                category_id=ceramics.id,
+                price=Decimal("780.00"),
+                stock=3,
+                sku="CER-101",
+                is_visible=True,
+            ),
+            Product(
+                name="Linen Towel",
+                slug="linen-towel",
+                short_description="Towel",
+                category_id=textiles.id,
+                price=Decimal("320.00"),
+                stock=6,
+                sku="TXT-101",
+                is_visible=True,
+            ),
+            Product(
+                name="Hidden Ring",
+                slug="hidden-ring",
+                short_description="Ring",
+                category_id=jewelry.id,
+                price=Decimal("500.00"),
+                stock=2,
+                sku="JWL-101",
+                is_visible=True,
+            ),
+        ]
+    )
+    db_session.commit()
+
+    ceramics_resp = client.get("/api/products?category=ceramics")
+    assert ceramics_resp.status_code == 200
+    ceramics_data = ceramics_resp.json()
+    assert ceramics_data["total"] == 1
+    assert [item["slug"] for item in ceramics_data["items"]] == ["clay-jug"]
+
+    empty_visible_resp = client.get("/api/products?category=candles")
+    assert empty_visible_resp.status_code == 200
+    assert empty_visible_resp.json() == {"items": [], "total": 0}
+
+    unknown_resp = client.get("/api/products?category=nonexistent")
+    assert unknown_resp.status_code == 404
+    assert unknown_resp.json() == {"detail": "Category not found"}
+
+    hidden_resp = client.get("/api/products?category=jewelry")
+    assert hidden_resp.status_code == 404
+    assert hidden_resp.json() == {"detail": "Category not found"}
+
+
+def test_get_public_products_is_new_boundary(client: TestClient, db_session):
+    cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    db_session.add(cat)
+    db_session.commit()
+
+    now = datetime.now(UTC).replace(tzinfo=None)
+    new_product = Product(
+        name="Recent Mug",
+        slug="recent-mug",
+        short_description="29 days old",
+        category_id=cat.id,
+        price=Decimal("300.00"),
+        stock=5,
+        sku="NEW-29",
+        is_visible=True,
+        created_at=now - timedelta(days=29),
+    )
+    old_product = Product(
+        name="Older Mug",
+        slug="older-mug",
+        short_description="31 days old",
+        category_id=cat.id,
+        price=Decimal("300.00"),
+        stock=5,
+        sku="OLD-31",
+        is_visible=True,
+        created_at=now - timedelta(days=31),
+    )
+    db_session.add_all([new_product, old_product])
+    db_session.commit()
+
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    items_by_slug = {item["slug"]: item for item in response.json()["items"]}
+
+    assert items_by_slug["recent-mug"]["is_new"] is True
+    assert items_by_slug["older-mug"]["is_new"] is False
+
+
+def test_get_public_products_main_photo_is_position_one(client: TestClient, db_session):
+    cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    db_session.add(cat)
+    db_session.commit()
+
+    with_photos = Product(
+        name="Photo Jug",
+        slug="photo-jug",
+        short_description="Has two photos",
+        category_id=cat.id,
+        price=Decimal("780.00"),
+        stock=3,
+        sku="PHOTO-1",
+        is_visible=True,
+    )
+    without_photos = Product(
+        name="Plain Jug",
+        slug="plain-jug",
+        short_description="No photos",
+        category_id=cat.id,
+        price=Decimal("650.00"),
+        stock=2,
+        sku="PHOTO-2",
+        is_visible=True,
+    )
+    db_session.add_all([with_photos, without_photos])
+    db_session.commit()
+
+    photo_second = ProductPhoto(
+        product_id=with_photos.id,
+        file_path="products/jug-2.jpg",
+        position=2,
+    )
+    photo_first = ProductPhoto(
+        product_id=with_photos.id,
+        file_path="products/jug-1.jpg",
+        position=1,
+    )
+    db_session.add_all([photo_second, photo_first])
+    db_session.commit()
+
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    items_by_slug = {item["slug"]: item for item in response.json()["items"]}
+
+    assert items_by_slug["photo-jug"]["main_photo_url"] == "/api/media/products/jug-1.jpg"
+    assert items_by_slug["plain-jug"]["main_photo_url"] is None
