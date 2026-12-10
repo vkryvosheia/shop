@@ -364,3 +364,286 @@ def test_get_public_products_main_photo_is_position_one(client: TestClient, db_s
 
     assert items_by_slug["photo-jug"]["main_photo_url"] == "/api/media/products/jug-1.jpg"
     assert items_by_slug["plain-jug"]["main_photo_url"] is None
+
+
+def test_get_public_products_price_filters_and_inclusive_bounds(client: TestClient, db_session):
+    cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    db_session.add(cat)
+    db_session.commit()
+
+    db_session.add_all(
+        [
+            Product(
+                name="Small Cup",
+                slug="small-cup",
+                short_description="300 UAH",
+                category_id=cat.id,
+                price=Decimal("300.00"),
+                stock=5,
+                sku="PRC-1",
+                is_visible=True,
+            ),
+            Product(
+                name="Lavender Candle",
+                slug="lavender-candle",
+                short_description="550.10 UAH",
+                category_id=cat.id,
+                price=Decimal("550.10"),
+                stock=5,
+                sku="PRC-2",
+                is_visible=True,
+            ),
+            Product(
+                name="Clay Jug",
+                slug="clay-jug",
+                short_description="780.00 UAH",
+                category_id=cat.id,
+                price=Decimal("780.00"),
+                stock=5,
+                sku="PRC-3",
+                is_visible=True,
+            ),
+            Product(
+                name="Floor Vase",
+                slug="floor-vase",
+                short_description="1200 UAH",
+                category_id=cat.id,
+                price=Decimal("1200.00"),
+                stock=5,
+                sku="PRC-4",
+                is_visible=True,
+            ),
+        ]
+    )
+    db_session.commit()
+
+    min_resp = client.get("/api/products?price_min=550.10")
+    assert min_resp.status_code == 200
+    min_data = min_resp.json()
+    assert min_data["total"] == 3
+    assert {item["slug"] for item in min_data["items"]} == {
+        "lavender-candle",
+        "clay-jug",
+        "floor-vase",
+    }
+
+    max_resp = client.get("/api/products?price_max=780")
+    assert max_resp.status_code == 200
+    max_data = max_resp.json()
+    assert max_data["total"] == 3
+    assert {item["slug"] for item in max_data["items"]} == {
+        "small-cup",
+        "lavender-candle",
+        "clay-jug",
+    }
+
+    range_resp = client.get("/api/products?price_min=550.10&price_max=780")
+    assert range_resp.status_code == 200
+    range_data = range_resp.json()
+    assert range_data["total"] == 2
+    assert {item["slug"] for item in range_data["items"]} == {"lavender-candle", "clay-jug"}
+
+    below_decimal_resp = client.get("/api/products?price_max=550.09")
+    assert below_decimal_resp.status_code == 200
+    below_decimal_data = below_decimal_resp.json()
+    assert below_decimal_data["total"] == 1
+    assert [item["slug"] for item in below_decimal_data["items"]] == ["small-cup"]
+
+    zero_max_resp = client.get("/api/products?price_max=0")
+    assert zero_max_resp.status_code == 200
+    assert zero_max_resp.json() == {"items": [], "total": 0}
+
+
+def test_get_public_products_in_stock_and_new_filters(client: TestClient, db_session):
+    cat = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    db_session.add(cat)
+    db_session.commit()
+
+    now = datetime.now(UTC).replace(tzinfo=None)
+    db_session.add_all(
+        [
+            Product(
+                name="New In Stock",
+                slug="new-in-stock",
+                short_description="29 days old and available",
+                category_id=cat.id,
+                price=Decimal("400.00"),
+                stock=3,
+                sku="FLT-1",
+                is_visible=True,
+                created_at=now - timedelta(days=29),
+            ),
+            Product(
+                name="New Out Of Stock",
+                slug="new-out-of-stock",
+                short_description="29 days old and sold out",
+                category_id=cat.id,
+                price=Decimal("400.00"),
+                stock=0,
+                sku="FLT-2",
+                is_visible=True,
+                created_at=now - timedelta(days=29),
+            ),
+            Product(
+                name="Old In Stock",
+                slug="old-in-stock",
+                short_description="31 days old and available",
+                category_id=cat.id,
+                price=Decimal("400.00"),
+                stock=5,
+                sku="FLT-3",
+                is_visible=True,
+                created_at=now - timedelta(days=31),
+            ),
+            Product(
+                name="Old Out Of Stock",
+                slug="old-out-of-stock",
+                short_description="31 days old and sold out",
+                category_id=cat.id,
+                price=Decimal("400.00"),
+                stock=0,
+                sku="FLT-4",
+                is_visible=True,
+                created_at=now - timedelta(days=31),
+            ),
+        ]
+    )
+    db_session.commit()
+
+    stock_resp = client.get("/api/products?in_stock=true")
+    assert stock_resp.status_code == 200
+    stock_data = stock_resp.json()
+    assert stock_data["total"] == 2
+    assert {item["slug"] for item in stock_data["items"]} == {"new-in-stock", "old-in-stock"}
+
+    new_resp = client.get("/api/products?new=true")
+    assert new_resp.status_code == 200
+    new_data = new_resp.json()
+    assert new_data["total"] == 2
+    assert {item["slug"] for item in new_data["items"]} == {"new-in-stock", "new-out-of-stock"}
+    assert all(item["is_new"] is True for item in new_data["items"])
+
+    both_resp = client.get("/api/products?in_stock=true&new=true")
+    assert both_resp.status_code == 200
+    both_data = both_resp.json()
+    assert both_data["total"] == 1
+    assert [item["slug"] for item in both_data["items"]] == ["new-in-stock"]
+
+    false_flags_resp = client.get("/api/products?in_stock=false&new=false")
+    assert false_flags_resp.status_code == 200
+    assert false_flags_resp.json()["total"] == 4
+
+
+def test_get_public_products_combined_filters_with_category(client: TestClient, db_session):
+    ceramics = Category(name="Ceramics", slug="ceramics", position=1, is_visible=True)
+    textiles = Category(name="Textiles", slug="textiles", position=2, is_visible=True)
+    db_session.add_all([ceramics, textiles])
+    db_session.commit()
+
+    now = datetime.now(UTC).replace(tzinfo=None)
+    db_session.add_all(
+        [
+            Product(
+                name="Exact Match",
+                slug="exact-match",
+                short_description="Matches all filters",
+                category_id=ceramics.id,
+                price=Decimal("650.00"),
+                stock=2,
+                sku="CMB-1",
+                is_visible=True,
+                created_at=now - timedelta(days=10),
+            ),
+            Product(
+                name="Wrong Category",
+                slug="wrong-category",
+                short_description="Other category",
+                category_id=textiles.id,
+                price=Decimal("650.00"),
+                stock=2,
+                sku="CMB-2",
+                is_visible=True,
+                created_at=now - timedelta(days=10),
+            ),
+            Product(
+                name="Too Cheap",
+                slug="too-cheap",
+                short_description="Below price_min",
+                category_id=ceramics.id,
+                price=Decimal("399.99"),
+                stock=2,
+                sku="CMB-3",
+                is_visible=True,
+                created_at=now - timedelta(days=10),
+            ),
+            Product(
+                name="Too Expensive",
+                slug="too-expensive",
+                short_description="Above price_max",
+                category_id=ceramics.id,
+                price=Decimal("900.01"),
+                stock=2,
+                sku="CMB-4",
+                is_visible=True,
+                created_at=now - timedelta(days=10),
+            ),
+            Product(
+                name="Sold Out",
+                slug="sold-out",
+                short_description="Out of stock",
+                category_id=ceramics.id,
+                price=Decimal("650.00"),
+                stock=0,
+                sku="CMB-5",
+                is_visible=True,
+                created_at=now - timedelta(days=10),
+            ),
+            Product(
+                name="Too Old",
+                slug="too-old",
+                short_description="Older than 30 days",
+                category_id=ceramics.id,
+                price=Decimal("650.00"),
+                stock=2,
+                sku="CMB-6",
+                is_visible=True,
+                created_at=now - timedelta(days=45),
+            ),
+            Product(
+                name="Hidden Match",
+                slug="hidden-match",
+                short_description="Not visible",
+                category_id=ceramics.id,
+                price=Decimal("650.00"),
+                stock=2,
+                sku="CMB-7",
+                is_visible=False,
+                created_at=now - timedelta(days=10),
+            ),
+        ]
+    )
+    db_session.commit()
+
+    response = client.get(
+        "/api/products?category=ceramics&price_min=400&price_max=900&in_stock=true&new=true"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 1
+    assert [item["slug"] for item in data["items"]] == ["exact-match"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "price_min=-1",
+        "price_max=-0.01",
+        "price_min=abc",
+        "price_max=abc",
+        "in_stock=abc",
+        "new=abc",
+    ],
+)
+def test_get_public_products_invalid_filter_params_return_422(client: TestClient, query: str):
+    response = client.get(f"/api/products?{query}")
+    assert response.status_code == 422
