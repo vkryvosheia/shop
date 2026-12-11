@@ -109,7 +109,7 @@ def test_negative_stock_rejected(db_session):
 def test_get_public_products_empty(client: TestClient):
     response = client.get("/api/products")
     assert response.status_code == 200
-    assert response.json() == {"items": [], "total": 0}
+    assert response.json() == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
 
 def test_get_public_products_visibility_order_and_price_type(client: TestClient, db_session):
@@ -267,7 +267,7 @@ def test_get_public_products_category_filter_and_404(client: TestClient, db_sess
 
     empty_visible_resp = client.get("/api/products?category=candles")
     assert empty_visible_resp.status_code == 200
-    assert empty_visible_resp.json() == {"items": [], "total": 0}
+    assert empty_visible_resp.json() == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
     unknown_resp = client.get("/api/products?category=nonexistent")
     assert unknown_resp.status_code == 404
@@ -451,7 +451,7 @@ def test_get_public_products_price_filters_and_inclusive_bounds(client: TestClie
 
     zero_max_resp = client.get("/api/products?price_max=0")
     assert zero_max_resp.status_code == 200
-    assert zero_max_resp.json() == {"items": [], "total": 0}
+    assert zero_max_resp.json() == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
 
 def test_get_public_products_in_stock_and_new_filters(client: TestClient, db_session):
