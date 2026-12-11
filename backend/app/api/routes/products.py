@@ -1,6 +1,8 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -51,7 +53,14 @@ def _media_url(file_path: str | None) -> str | None:
 
 
 @router.get("", response_model=ProductListResponse)
-def get_public_products(db: DbSession, category: str | None = None) -> ProductListResponse:
+def get_public_products(
+    db: DbSession,
+    category: str | None = None,
+    price_min: Annotated[Decimal | None, Query(ge=0)] = None,
+    price_max: Annotated[Decimal | None, Query(ge=0)] = None,
+    in_stock: bool = False,
+    new: bool = False,
+) -> ProductListResponse:
     category_id: int | None = None
     if category is not None:
         cat = db.scalar(select(Category).where(Category.slug == category, Category.is_visible))
@@ -59,18 +68,27 @@ def get_public_products(db: DbSession, category: str | None = None) -> ProductLi
             raise HTTPException(status_code=404, detail="Category not found")
         category_id = cat.id
 
+    cutoff = (datetime.now(UTC) - timedelta(days=NEW_PRODUCT_DAYS)).replace(tzinfo=None)
+
     query = (
         select(Product)
         .join(Product.category)
         .options(selectinload(Product.category), selectinload(Product.photos))
         .where(Product.is_visible, Category.is_visible)
-        .order_by(Product.created_at.desc(), Product.id.desc())
     )
     if category_id is not None:
         query = query.where(Product.category_id == category_id)
+    if price_min is not None:
+        query = query.where(Product.price >= price_min)
+    if price_max is not None:
+        query = query.where(Product.price <= price_max)
+    if in_stock:
+        query = query.where(Product.stock > 0)
+    if new:
+        query = query.where(Product.created_at >= cutoff)
 
+    query = query.order_by(Product.created_at.desc(), Product.id.desc())
     products = db.scalars(query).all()
-    cutoff = (datetime.now(UTC) - timedelta(days=NEW_PRODUCT_DAYS)).replace(tzinfo=None)
 
     items = [
         ProductListItem(
