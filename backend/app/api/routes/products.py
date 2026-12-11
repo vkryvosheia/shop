@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import DbSession
@@ -38,6 +38,8 @@ class ProductListItem(BaseModel):
 class ProductListResponse(BaseModel):
     items: list[ProductListItem]
     total: int
+    page: int
+    page_size: int
 
 
 def _is_new(created_at: datetime, cutoff: datetime) -> bool:
@@ -60,6 +62,8 @@ def get_public_products(
     price_max: Annotated[Decimal | None, Query(ge=0)] = None,
     in_stock: bool = False,
     new: bool = False,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ProductListResponse:
     category_id: int | None = None
     if category is not None:
@@ -70,12 +74,7 @@ def get_public_products(
 
     cutoff = (datetime.now(UTC) - timedelta(days=NEW_PRODUCT_DAYS)).replace(tzinfo=None)
 
-    query = (
-        select(Product)
-        .join(Product.category)
-        .options(selectinload(Product.category), selectinload(Product.photos))
-        .where(Product.is_visible, Category.is_visible)
-    )
+    query = select(Product).join(Product.category).where(Product.is_visible, Category.is_visible)
     if category_id is not None:
         query = query.where(Product.category_id == category_id)
     if price_min is not None:
@@ -87,8 +86,18 @@ def get_public_products(
     if new:
         query = query.where(Product.created_at >= cutoff)
 
-    query = query.order_by(Product.created_at.desc(), Product.id.desc())
-    products = db.scalars(query).all()
+    total = db.execute(query.with_only_columns(func.count(Product.id))).scalar_one()
+    offset = (page - 1) * page_size
+    if offset >= total:
+        return ProductListResponse(items=[], total=total, page=page, page_size=page_size)
+
+    page_query = (
+        query.options(selectinload(Product.category), selectinload(Product.photos))
+        .order_by(Product.created_at.desc(), Product.id.desc())
+        .offset(offset)
+        .limit(page_size)
+    )
+    products = db.scalars(page_query).all()
 
     items = [
         ProductListItem(
@@ -104,4 +113,4 @@ def get_public_products(
         for product in products
     ]
 
-    return ProductListResponse(items=items, total=len(items))
+    return ProductListResponse(items=items, total=total, page=page, page_size=page_size)
