@@ -40,6 +40,7 @@ class ProductListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+    pages: int
 
 
 def _is_new(created_at: datetime, cutoff: datetime) -> bool:
@@ -63,7 +64,7 @@ def get_public_products(
     in_stock: bool = False,
     new: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    page_size: Annotated[int, Query(ge=1, le=48)] = 9,
 ) -> ProductListResponse:
     category_id: int | None = None
     if category is not None:
@@ -87,9 +88,12 @@ def get_public_products(
         query = query.where(Product.created_at >= cutoff)
 
     total = db.execute(query.with_only_columns(func.count(Product.id))).scalar_one()
+    pages = (total + page_size - 1) // page_size
     offset = (page - 1) * page_size
     if offset >= total:
-        return ProductListResponse(items=[], total=total, page=page, page_size=page_size)
+        return ProductListResponse(
+            items=[], total=total, page=page, page_size=page_size, pages=pages
+        )
 
     page_query = (
         query.options(selectinload(Product.category), selectinload(Product.photos))
@@ -113,4 +117,6 @@ def get_public_products(
         for product in products
     ]
 
-    return ProductListResponse(items=items, total=total, page=page, page_size=page_size)
+    return ProductListResponse(
+        items=items, total=total, page=page, page_size=page_size, pages=pages
+    )
