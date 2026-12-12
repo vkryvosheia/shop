@@ -20,19 +20,23 @@ export function ProductCard({
       to={`/products/${product.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface no-underline transition-colors hover:border-primary"
     >
-      <div className="relative aspect-square overflow-hidden bg-skeleton">
-        {product.main_photo_url ? (
-          <img
-            src={product.main_photo_url}
-            alt=""
-            loading="lazy"
-            className={`h-full w-full object-cover ${outOfStock ? 'opacity-50' : ''}`}
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-muted">
-            <ImagePlaceholderIcon />
-          </div>
-        )}
+      <div className="relative">
+        <div
+          className={`aspect-square overflow-hidden bg-skeleton ${outOfStock ? 'opacity-50' : ''}`}
+        >
+          {product.main_photo_url ? (
+            <img
+              src={product.main_photo_url}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-muted">
+              <ImagePlaceholderIcon />
+            </div>
+          )}
+        </div>
 
         {(product.is_new || outOfStock) && (
           <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1">

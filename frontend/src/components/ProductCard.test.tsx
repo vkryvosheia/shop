@@ -65,16 +65,34 @@ describe('ProductCard', () => {
     expect(within(card).getByText(`Only ${stock} left`)).toHaveClass(
       'text-warning',
     )
+    expect(within(card).queryByText('Out of stock')).not.toBeInTheDocument()
   })
 
-  it('fades the photo and mutes the price when out of stock', () => {
-    const card = renderCard({ stock: 0 })
+  it('does not show a stock badge at stock 4', () => {
+    const card = renderCard({ stock: 4 })
 
-    expect(within(card).getByText('Out of stock')).toHaveClass('text-danger')
-    expect(card.querySelector('img')).toHaveClass('opacity-50')
-    expect(within(card).getByText('1 450 ₴')).toHaveClass('text-muted')
-    expect(within(card).queryByText(/Only \d left/)).not.toBeInTheDocument()
+    expect(within(card).queryByText(/Only \d+ left/)).not.toBeInTheDocument()
+    expect(within(card).queryByText('Out of stock')).not.toBeInTheDocument()
   })
+
+  it.each([
+    { media: 'photo', url: product.main_photo_url, selector: 'img' },
+    { media: 'placeholder', url: null, selector: 'svg[aria-hidden="true"]' },
+  ])(
+    'fades the $media and mutes the price when out of stock',
+    ({ url, selector }) => {
+      const card = renderCard({ stock: 0, main_photo_url: url })
+      const badge = within(card).getByText('Out of stock')
+
+      expect(
+        card.querySelector(selector)?.closest('.aspect-square'),
+      ).toHaveClass('opacity-50')
+      expect(badge).toHaveClass('text-danger')
+      expect(badge.closest('.opacity-50')).toBeNull()
+      expect(within(card).getByText('1 450 ₴')).toHaveClass('text-muted')
+      expect(within(card).queryByText(/Only \d+ left/)).not.toBeInTheDocument()
+    },
+  )
 
   it('shows the neutral placeholder when the photo is missing', () => {
     const card = renderCard({ main_photo_url: null })
