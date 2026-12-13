@@ -8,6 +8,16 @@ vi.mock('../api/categories', () => ({
   getCategories: vi.fn(),
 }))
 
+vi.mock('../api/products', () => ({
+  getProducts: vi.fn().mockResolvedValue({
+    items: [],
+    total: 0,
+    page: 1,
+    page_size: 8,
+    pages: 0,
+  }),
+}))
+
 const mockedGetCategories = vi.mocked(categoriesApi.getCategories)
 
 const sampleCategories: categoriesApi.Category[] = [
