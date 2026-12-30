@@ -1,25 +1,29 @@
 import type { ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
-import { buttonBaseStyles, buttonVariantStyles } from './buttonStyles'
+import {
+  buttonStyles,
+  type ButtonSize,
+  type ButtonVariant,
+} from './buttonStyles'
 
 interface ButtonLinkProps extends LinkProps {
   children: ReactNode
-  variant?: 'primary' | 'secondary'
+  variant?: ButtonVariant
+  size?: ButtonSize
 }
 
 export function ButtonLink({
   children,
   to,
   variant = 'primary',
+  size,
   className = '',
   ...props
 }: ButtonLinkProps) {
-  const variantStyles = buttonVariantStyles[variant]
-
   return (
     <Link
       to={to}
-      className={`${buttonBaseStyles} ${variantStyles} ${className}`}
+      className={`${buttonStyles(variant, size)} ${className}`}
       {...props}
     >
       {children}

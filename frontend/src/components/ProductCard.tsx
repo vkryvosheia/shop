@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import type { ProductListItem } from '../api/products'
 import { formatPrice } from '../utils/formatPrice'
+import { getStockLevel } from '../utils/getStockLevel'
+import { Badge } from './Badge'
 import { ImagePlaceholderIcon } from './ImagePlaceholderIcon'
 
 interface ProductCardProps {
@@ -12,8 +14,8 @@ export function ProductCard({
   product,
   showCategory = false,
 }: ProductCardProps) {
-  const outOfStock = product.stock === 0
-  const lowStock = product.stock >= 1 && product.stock <= 3
+  const stockLevel = getStockLevel(product.stock)
+  const outOfStock = stockLevel === 'out'
 
   return (
     <Link
@@ -40,16 +42,8 @@ export function ProductCard({
 
         {(product.is_new || outOfStock) && (
           <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1">
-            {product.is_new && (
-              <span className="rounded-control bg-accent px-2 py-1 text-badge text-ink">
-                New
-              </span>
-            )}
-            {outOfStock && (
-              <span className="rounded-control bg-danger-tint px-2 py-1 text-badge text-danger">
-                Out of stock
-              </span>
-            )}
+            {product.is_new && <Badge variant="accent">New</Badge>}
+            {outOfStock && <Badge variant="danger">Out of stock</Badge>}
           </div>
         )}
       </div>
@@ -60,7 +54,10 @@ export function ProductCard({
             {product.category.name}
           </span>
         )}
-        <span className="line-clamp-2 text-h3 wrap-break-word text-ink group-hover:text-primary">
+        <span
+          lang="uk"
+          className="line-clamp-2 text-h3 wrap-break-word text-ink group-hover:text-primary"
+        >
           {product.name}
         </span>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
@@ -69,10 +66,8 @@ export function ProductCard({
           >
             {formatPrice(product.price)}
           </span>
-          {lowStock && (
-            <span className="rounded-control bg-warning-tint px-2 py-1 text-badge text-warning">
-              Only {product.stock} left
-            </span>
+          {stockLevel === 'low' && (
+            <Badge variant="warning">Only {product.stock} left</Badge>
           )}
         </div>
       </div>

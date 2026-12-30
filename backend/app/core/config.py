@@ -3,9 +3,10 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# backend/.env, resolved from this file so it is found no matter
-# which directory a command is started from.
-ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+# Resolved from this file, so backend/.env and backend/media are found no
+# matter which directory a command is started from.
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+ENV_FILE = BACKEND_DIR / ".env"
 
 
 class Settings(BaseSettings):
@@ -21,6 +22,8 @@ class Settings(BaseSettings):
     database_url: str
     # Only used by the test suite (see tests/conftest.py).
     test_database_url: str | None = None
+    # Where uploaded files are stored. Served at /api/media/.
+    media_dir: Path = BACKEND_DIR / "media"
     # Log every SQL statement. Handy for debugging, noisy otherwise.
     sql_echo: bool = False
 

@@ -18,7 +18,7 @@ from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.db.session import get_db
+from app.db.session import create_session_factory, get_db
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -86,10 +86,26 @@ def db_session(engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def app(settings: Settings, db_session: Session) -> FastAPI:
-    app = create_app(settings)
-    # Endpoints get the test session, so they see data a test adds via `db_session`.
-    app.dependency_overrides[get_db] = lambda: db_session
+def media_dir(tmp_path: Path) -> Path:
+    """Where the app under test stores uploaded files."""
+    return tmp_path / "media"
+
+
+@pytest.fixture
+def app(settings: Settings, engine: Engine, db_session: Session, media_dir: Path) -> FastAPI:
+    app = create_app(settings.model_copy(update={"media_dir": media_dir}))
+    # Every request gets its own session with the options of the real app. It
+    # shares the connection of `db_session`, so it sees the data a test commits.
+    session_factory = create_session_factory(engine)
+    session_factory.configure(
+        bind=db_session.connection(), join_transaction_mode="create_savepoint"
+    )
+
+    def get_test_db() -> Iterator[Session]:
+        with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = get_test_db
     return app
 
 

@@ -33,7 +33,7 @@ export function BackendStatus() {
   return (
     <div role="status" className="my-2">
       {status === 'checking' && (
-        <span className="text-small text-muted">Checking backend...</span>
+        <span className="text-small text-muted">Checking backend…</span>
       )}
 
       {status !== 'checking' && (

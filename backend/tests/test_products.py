@@ -449,6 +449,10 @@ def test_get_public_products_price_filters_and_inclusive_bounds(client: TestClie
     assert range_data["total"] == 2
     assert {item["slug"] for item in range_data["items"]} == {"lavender-candle", "clay-jug"}
 
+    swapped_resp = client.get("/api/products?price_min=780&price_max=550.10")
+    assert swapped_resp.status_code == 200
+    assert swapped_resp.json() == range_resp.json()
+
     below_decimal_resp = client.get("/api/products?price_max=550.09")
     assert below_decimal_resp.status_code == 200
     below_decimal_data = below_decimal_resp.json()

@@ -3,6 +3,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 
 from app.api.deps import DbSession
+from app.core.media import media_url
 from app.models.category import Category
 from app.models.product import Product
 
@@ -36,9 +37,7 @@ def get_public_categories(db: DbSession):
             "id": category.id,
             "name": category.name,
             "slug": category.slug,
-            "image_url": (
-                f"/api/media/{category.image_path.lstrip('/')}" if category.image_path else None
-            ),
+            "image_url": media_url(category.image_path) if category.image_path else None,
             "product_count": count,
         }
         for category, count in results

@@ -1,5 +1,5 @@
 import { ButtonLink } from './ButtonLink'
-import { buttonBaseStyles, buttonVariantStyles } from './buttonStyles'
+import { buttonStyles } from './buttonStyles'
 import { ImagePlaceholderIcon } from './ImagePlaceholderIcon'
 
 export function HomeBanner() {
@@ -28,7 +28,7 @@ export function HomeBanner() {
           </ButtonLink>
           <a
             href="#new-arrivals"
-            className={`${buttonBaseStyles} ${buttonVariantStyles.secondary} no-underline`}
+            className={`${buttonStyles('secondary')} no-underline`}
           >
             See what&apos;s new
           </a>

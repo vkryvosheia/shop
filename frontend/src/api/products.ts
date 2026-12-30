@@ -17,6 +17,27 @@ export type ProductListItem = {
   category: ProductCategorySummary
 }
 
+export type ProductPhoto = {
+  id: number
+  url: string
+  position: number
+}
+
+export type Product = {
+  id: number
+  name: string
+  slug: string
+  short_description: string
+  description: string | null
+  price: number
+  stock: number
+  sku: string
+  is_new: boolean
+  created_at: string
+  category: ProductCategorySummary
+  photos: ProductPhoto[]
+}
+
 export type ProductListResponse = {
   items: ProductListItem[]
   total: number
@@ -25,14 +46,35 @@ export type ProductListResponse = {
   pages: number
 }
 
+export const PRODUCT_SORTS = [
+  'newest',
+  'price_asc',
+  'price_desc',
+  'name_asc',
+] as const
+
+export type ProductSort = (typeof PRODUCT_SORTS)[number]
+
 export type GetProductsParams = {
+  /** Text to look for in product names. */
+  q?: string
   category?: string
   price_min?: number
   price_max?: number
   in_stock?: boolean
   new?: boolean
+  sort?: ProductSort
   page?: number
   page_size?: number
+}
+
+export function getProduct(
+  slug: string,
+  signal?: AbortSignal,
+): Promise<Product> {
+  return apiGet<Product>(`/api/products/${encodeURIComponent(slug)}`, {
+    signal,
+  })
 }
 
 export function getProducts(

@@ -1,24 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
-import { StoreLayout } from './components/StoreLayout'
-import { HomePage } from './pages/HomePage'
-import { NotFoundPage } from './pages/NotFoundPage'
+import { routes } from './routes'
 
-const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <StoreLayout />,
-    children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: '*',
-        element: <NotFoundPage />,
-      },
-    ],
-  },
-])
+const router = createBrowserRouter(routes)
 
 export function App() {
   return <RouterProvider router={router} />

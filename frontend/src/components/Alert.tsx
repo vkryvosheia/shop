@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 interface AlertProps {
   variant?: 'danger' | 'success'
   children: ReactNode
+  /** A link that helps, on the right. */
+  action?: ReactNode
   className?: string
 }
 
@@ -14,6 +16,7 @@ const variantStyles = {
 export function Alert({
   variant = 'danger',
   children,
+  action,
   className = '',
 }: AlertProps) {
   return (
@@ -50,7 +53,14 @@ export function Alert({
           />
         </svg>
       )}
-      <span>{children}</span>
+      {action ? (
+        <div className="flex flex-1 flex-wrap justify-between gap-x-6 gap-y-1">
+          <span>{children}</span>
+          {action}
+        </div>
+      ) : (
+        <span>{children}</span>
+      )}
     </div>
   )
 }
