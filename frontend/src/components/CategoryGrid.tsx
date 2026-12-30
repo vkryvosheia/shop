@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getCategories, type Category } from '../api/categories'
+import { formatProductCount } from '../utils/formatProductCount'
 import { Alert } from './Alert'
 import { ImagePlaceholderIcon } from './ImagePlaceholderIcon'
-
-function formatProductCount(count: number): string {
-  return count === 1 ? '1 product' : `${count} products`
-}
 
 export function CategoryGrid() {
   const [categories, setCategories] = useState<Category[]>([])

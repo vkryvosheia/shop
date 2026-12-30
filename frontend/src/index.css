@@ -36,6 +36,9 @@
   --color-skeleton: #e4e6eb;
   --color-disabled: #8a909c;
   --color-upload-border: #c4c8d0;
+  --color-sidebar-text: #e4e6eb;
+  --color-sidebar-muted: #b7bcc7;
+  --color-sidebar-count: #d6ddf7;
 
   /* Typography */
   --text-display: 2.5rem;

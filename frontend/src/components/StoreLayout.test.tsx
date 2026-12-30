@@ -49,7 +49,7 @@ describe('StoreLayout Component', () => {
     const footer = container.querySelector('footer')
 
     expect(footer).toBeInTheDocument()
-    expect(footer).toHaveTextContent(new RegExp(currentYear))
-    expect(footer).toHaveTextContent(/prices in uah/i)
+    expect(screen.getByText(`© ${currentYear} Shop`)).toBeInTheDocument()
+    expect(screen.getByText('Prices in UAH')).toBeInTheDocument()
   })
 })

@@ -230,6 +230,9 @@ __marimo__/
 .env.*
 !.env.example
 
+# Uploaded files
+backend/media/
+
 # Node / Vite
 node_modules/
 frontend/dist/

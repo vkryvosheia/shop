@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPrice } from './formatPrice'
+import { formatPrice, formatPriceRange } from './formatPrice'
 
 describe('formatPrice', () => {
   it.each([
@@ -10,5 +10,15 @@ describe('formatPrice', () => {
     [0.5, '0,50 ₴'],
   ])('formats %s as %s', (value, expected) => {
     expect(formatPrice(value)).toBe(expected)
+  })
+})
+
+describe('formatPriceRange', () => {
+  it.each([
+    [290, 960, '290–960 ₴'],
+    [120, 2300, '120–2 300 ₴'],
+    [290.9, 959.1, '290–960 ₴'],
+  ])('formats %s to %s as %s', (min, max, expected) => {
+    expect(formatPriceRange(min, max)).toBe(expected)
   })
 })

@@ -15,17 +15,17 @@ from app.models.product import Product
 from app.models.product_photo import ProductPhoto
 
 CATEGORIES_DATA = [
-    {"name": "Кераміка", "is_visible": True, "sku_prefix": "CER"},
-    {"name": "Текстиль", "is_visible": True, "sku_prefix": "TXT"},
-    {"name": "Свічки", "is_visible": True, "sku_prefix": "CND"},
-    {"name": "Кухня", "is_visible": True, "sku_prefix": "KTCH"},
-    {"name": "Подарунки", "is_visible": True, "sku_prefix": "GFT"},
-    {"name": "Прикраси", "is_visible": False, "sku_prefix": "JWL"},
+    {"name": "Ceramics", "is_visible": True, "sku_prefix": "CER"},
+    {"name": "Textiles", "is_visible": True, "sku_prefix": "TXT"},
+    {"name": "Candles", "is_visible": True, "sku_prefix": "CND"},
+    {"name": "Kitchen", "is_visible": True, "sku_prefix": "KTCH"},
+    {"name": "Gifts", "is_visible": True, "sku_prefix": "GFT"},
+    {"name": "Jewellery", "is_visible": False, "sku_prefix": "JWL"},
 ]
 
 RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Глечик ручної роботи, 1 л",
         "price": Decimal("780.00"),
         "stock": 5,
@@ -35,7 +35,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Автентичний глечик, виготовлений вручну з екологічно чистої глини.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Керамічна чашка «Світанок», 350 мл",
         "price": Decimal("350.00"),
         "stock": 0,
@@ -45,7 +45,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Ідеальна чашка для кави чи чаю. Кожен екземпляр має унікальний візерунок."),
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Керамічна чашка «Карпати», 400 мл",
         "price": Decimal("380.50"),
         "stock": 2,
@@ -55,7 +55,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Ручна ліпка, текстурна глазур. Чудово утримує тепло напою.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Ваза «Дніпро», 30 см",
         "price": Decimal("1200.00"),
         "stock": 4,
@@ -65,7 +65,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Ваза підійде для сухоцвітів та живих квітів. Ручна робота майстрів."),
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Тарілка десертна «Хвиля»",
         "price": Decimal("290.00"),
         "stock": 10,
@@ -75,7 +75,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Пастельні тони та хвилясті краї роблять подачу десертів особливою."),
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Піала для супу «Озеро»",
         "price": Decimal("310.00"),
         "stock": 1,
@@ -85,7 +85,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Підходить для перших страв, боулів та салатів. Стійка до гарячих температур."),
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Заварювальний чайник «Затишок»",
         "price": Decimal("950.00"),
         "stock": 3,
@@ -95,7 +95,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Вбудоване ситечко в носику утримує чаїнки. Ємність 800 мл.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Керамічна цукорниця «Гарбузик»",
         "price": Decimal("240.00"),
         "stock": 0,
@@ -105,7 +105,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Виконана у формі невеликого гарбуза. Прикрасить будь-який стіл.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Маслянка керамічна «Млин»",
         "price": Decimal("420.00"),
         "stock": 6,
@@ -115,7 +115,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Зберігає вершкове масло свіжим та м'яким без сторонніх запахів."),
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Підсвічник керамічний «Вежа»",
         "price": Decimal("190.00"),
         "stock": 8,
@@ -125,7 +125,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Матова кераміка чорного кольору.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Керамічне кашпо «Еко»",
         "price": Decimal("460.00"),
         "stock": 7,
@@ -135,7 +135,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Натуральна текстура без покриття яскравішою глазур'ю.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Набір керамічних солонки та перечниці",
         "price": Decimal("280.00"),
         "stock": 12,
@@ -145,7 +145,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Зручні силіконові заглушки знизу для легкого заповнення.",
     },
     {
-        "category": "Кераміка",
+        "category": "Ceramics",
         "name": "Аромалампа керамічна «Місяць»",
         "price": Decimal("330.00"),
         "stock": 2,
@@ -155,7 +155,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Вирізаний орнамент створює гарні тіні при горінні чайної свічки."),
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Лляна скатертина «Етно», 150х220 см",
         "price": Decimal("1450.00"),
         "stock": 5,
@@ -165,7 +165,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Святкова скатертина, що надасть інтер'єру особливого українського колориту."),
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Набір лляних серветок (4 шт.)",
         "price": Decimal("520.00"),
         "stock": 15,
@@ -175,7 +175,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "М'які, приємні на дотик та легко перуться.",
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Декоративна подушка «Опішня»",
         "price": Decimal("680.00"),
         "stock": 4,
@@ -185,7 +185,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Знімний чохол на блискавці. Наповнювач — гіпоалергенний холофайбер."),
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Плед вовняний «Затишок», 140х200 см",
         "price": Decimal("1890.00"),
         "stock": 3,
@@ -195,7 +195,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Класичний карпатський плед у клітинку. Дуже теплий та м'який.",
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Кухонний фартух «Майстер»",
         "price": Decimal("410.00"),
         "stock": 10,
@@ -205,7 +205,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Регульований шийний ремінець. Захищає одяг під час готування.",
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Набір кухонних рушників (3 шт.)",
         "price": Decimal("360.00"),
         "stock": 20,
@@ -215,7 +215,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Чудово вбирають вологу та швидко сохнуть.",
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Тканина кухонна декоративна «Ранчо»",
         "price": Decimal("180.00"),
         "stock": 0,
@@ -225,7 +225,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Створює акцент у центрі обіднього столу.",
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Лляний мішечок для хліба",
         "price": Decimal("150.00"),
         "stock": 8,
@@ -235,7 +235,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Дозволяє хлібу дихати та довше залишатися свіжим.",
     },
     {
-        "category": "Текстиль",
+        "category": "Textiles",
         "name": "Прикапка для гарячого (2 шт.)",
         "price": Decimal("220.00"),
         "stock": 14,
@@ -245,7 +245,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Зручні петлі для підвішування.",
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка соєва «Липа»",
         "price": Decimal("450.00"),
         "stock": 6,
@@ -255,7 +255,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Ніжний аромат солодкого цвіту липи. Час горіння до 40 годин."),
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка з вощини «Медовий аромат»",
         "price": Decimal("120.00"),
         "stock": 25,
@@ -265,7 +265,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("При горінні виділяє корисні фітонциди та легкий медовий аромат."),
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка соєва «Хвойний ліс»",
         "price": Decimal("480.00"),
         "stock": 3,
@@ -275,7 +275,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Аромат сосни, кедра та свіжої хвої.",
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Набір столових свічок (6 шт.)",
         "price": Decimal("390.00"),
         "stock": 11,
@@ -285,7 +285,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Висота 25 см. Час горіння однієї свічки — 7 годин.",
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка у керамічній піалі «Лаванда»",
         "price": Decimal("550.10"),
         "stock": 4,
@@ -295,7 +295,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Після вигоряння воску ємність можна використовувати як піалу."),
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка масажна «Ваніль та Кокос»",
         "price": Decimal("520.00"),
         "stock": 7,
@@ -305,7 +305,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Розплавлений віск використовується як тепла масажна олія.",
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка насипна пальмова",
         "price": Decimal("260.00"),
         "stock": 1,
@@ -315,7 +315,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Створює ефект кристалічного візерунка при застиганні.",
     },
     {
-        "category": "Свічки",
+        "category": "Candles",
         "name": "Свічка декоративна «Сфера»",
         "price": Decimal("310.00"),
         "stock": 0,
@@ -325,7 +325,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Ідеальний елемент декору для зйомок чи інтер'єру.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Дошка для нарізання «Дубова класика»",
         "price": Decimal("890.00"),
         "stock": 8,
@@ -335,7 +335,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Оброблена мінеральним маслом та бджолиним воском. Не затуплює ножі."),
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Лопатка дерев'яна з черешні",
         "price": Decimal("110.00"),
         "stock": 30,
@@ -345,7 +345,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Безпечна для посуду з антипригарним покриттям.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Качалка для тіла з орнаментом",
         "price": Decimal("340.00"),
         "stock": 5,
@@ -355,7 +355,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Залишає чіткий красивий відбиток на тісті.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Ступка з макітрою та товкачиком",
         "price": Decimal("640.25"),
         "stock": 3,
@@ -365,7 +365,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Традиційний український кухонний посуд з шорсткою внутрішньою поверхнею."),
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Підставка під гаряче з дуба",
         "price": Decimal("230.00"),
         "stock": 18,
@@ -375,7 +375,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Захищає стільницю від високих температур.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Підставка для кухонних приборів",
         "price": Decimal("370.00"),
         "stock": 9,
@@ -385,7 +385,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Зручно зберігати лопатки, вінчики та ложки.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Хлібниця дерев'яна «Сканди»",
         "price": Decimal("1150.00"),
         "stock": 2,
@@ -395,7 +395,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Зберігає хлібобулочні вироби свіжими.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Форма для випікання глиняна",
         "price": Decimal("750.00"),
         "stock": 4,
@@ -405,7 +405,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Запечені страви виходять особливо соковитими.",
     },
     {
-        "category": "Кухня",
+        "category": "Kitchen",
         "name": "Ложка дерев'яна велика",
         "price": Decimal("95.00"),
         "stock": 22,
@@ -415,7 +415,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Ручна вирізка з липи.",
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Подарунковий набір «Затишний вечір»",
         "price": Decimal("1290.00"),
         "stock": 7,
@@ -425,7 +425,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Упакований у стильну крафтову коробку зі стрічкою та листівкою."),
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Подарунковий сертифікат 1000 ₴",
         "price": Decimal("1000.00"),
         "stock": 99,
@@ -435,7 +435,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Дійсний протягом 1 року на весь асортимент магазину.",
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Набір крафтового меду (3 банки)",
         "price": Decimal("495.75"),
         "stock": 12,
@@ -445,7 +445,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "3 скляні баночки по 150 г у дерев'яному боксі.",
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Крафтовий чайний набір «Карпатські трави»",
         "price": Decimal("320.00"),
         "stock": 15,
@@ -455,7 +455,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Чебрець, м'ята, Іван-чай та ягоди шипшини.",
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Комплект листівка + підставка під чашку",
         "price": Decimal("130.00"),
         "stock": 40,
@@ -465,7 +465,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": ("Авторська ілюстрація на цупкому папері та костери з коркового дерева."),
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Набір керамічних костерів (4 шт.)",
         "price": Decimal("380.00"),
         "stock": 6,
@@ -475,7 +475,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Захищають меблі від плям та подряпин.",
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Подарунковий бокс «Українські традиції»",
         "price": Decimal("1650.00"),
         "stock": 2,
@@ -485,7 +485,7 @@ RAW_PRODUCTS_DATA: list[dict[str, Any]] = [
         "full": "Прекрасний сувенір для друзів чи іноземних гостей.",
     },
     {
-        "category": "Подарунки",
+        "category": "Gifts",
         "name": "Шоколад крафтовий з сушеними ягодами",
         "price": Decimal("170.00"),
         "stock": 18,

@@ -18,7 +18,7 @@ describe('BackendStatus Component', () => {
     mockedGetHealth.mockReturnValue(new Promise(() => {}))
     render(<BackendStatus />)
 
-    const checkingText = screen.getByText(/Checking backend.../i)
+    const checkingText = screen.getByText(/Checking backend…/i)
     expect(checkingText).toBeInTheDocument()
     expect(checkingText).toHaveClass('text-muted')
   })
